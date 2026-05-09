@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Chat Estética</title>
+  <style>
+    body { font-family: Arial; background: #ece5dd; }
+    #chat {
+      width: 320px;
+      margin: 40px auto;
+      background: white;
+      border-radius: 10px;
+      padding: 10px;
+    }
+    #messages { height: 300px; overflow-y: auto; }
+    .msg { margin: 5px; padding: 5px 10px; border-radius: 10px; max-width: 70%; }
+    .user { background: #dcf8c6; margin-left: auto; }
+    .bot { background: #f1f0f0; }
+    input { width: 70%; }
+  </style>
+</head>
+<body>
+
+<div id="chat">
+  <div id="messages"></div>
+  <input id="input" placeholder="Escribe aquí..." />
+  <button onclick="send()">Enviar</button>
+</div>
+
+<script>
+async function send() {
+  let input = document.getElementById("input");
+  let text = input.value;
+
+  if (!text) return;
+
+  let messages = document.getElementById("messages");
+  messages.innerHTML += `<div class="msg user">${text}</div>`;
+
+  let res = await fetch("http://127.0.0.1:8000/chat", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message: text })
+  });
+
+  let data = await res.json();
+  messages.innerHTML += `<div class="msg bot">${data.reply}</div>`;
+
+  input.value = "";
+}
+</script>
+
+</body>
+</html>
